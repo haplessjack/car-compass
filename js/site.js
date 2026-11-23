@@ -105,7 +105,7 @@
             <a href="${pathRel("sources.html")}" ${active === "sources" ? 'aria-current="page"' : ""}>Sources</a>
             <a href="${pathRel("rare-finds.html")}" ${active === "rare" ? 'aria-current="page"' : ""}>Rare Finds</a>
             <a href="${pathRel("marketplace.html")}" ${active === "market" ? 'aria-current="page"' : ""}>Marketplace</a>
-            <a href="${pathRel("vin.html")}" ${active === "vin" ? 'aria-current="page"' : ""}>VIN decoder</a>
+            <a href="${pathRel("vin.html")}" ${active === "vin" ? 'aria-current="page"' : ""}>VIN lookup</a>
             <a href="${pathRel("about.html")}" ${active === "about" ? 'aria-current="page"' : ""}>About</a>
             <a class="nav-account" id="nav-account" href="${pathRel("account.html")}" ${active === "account" ? 'aria-current="page"' : ""}>${hasStoredSession() ? "My account" : "Sign in"}</a>
           </nav>
@@ -123,7 +123,7 @@
             <a href="${pathRel("sources.html")}">Sources</a>
             <a href="${pathRel("rare-finds.html")}">Rare Finds</a>
             <a href="${pathRel("marketplace.html")}">Marketplace</a>
-            <a href="${pathRel("vin.html")}">VIN decoder</a>
+            <a href="${pathRel("vin.html")}">VIN lookup</a>
             <a href="${pathRel("about.html")}">About</a>
             <a href="${pathRel("privacy.html")}">Privacy</a>
             <a href="${pathRel("terms.html")}">Terms</a>

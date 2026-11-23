@@ -1,0 +1,19 @@
+{
+  "updated": "2026-11-23",
+  "partners": [
+    {
+      "id": "partner-a",
+      "name": "",
+      "enabled": false,
+      "urlTemplate": "",
+      "buttonLabel": "Full vehicle history report"
+    },
+    {
+      "id": "partner-b",
+      "name": "",
+      "enabled": false,
+      "urlTemplate": "",
+      "buttonLabel": "Full vehicle history report"
+    }
+  ]
+}

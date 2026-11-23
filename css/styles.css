@@ -251,7 +251,10 @@ a:hover { color: var(--accent); }
   border-radius: var(--radius); padding: 1.2rem; display: none;
 }
 .vin-result.open { display: block; }
-.vin-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.vin-grid { display: grid; gap: 0.85rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 800px) {
+  .vin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .vin-grid dt { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
 .vin-grid dd { margin: 0.15rem 0 0; color: var(--text); font-weight: 600; }
 
@@ -460,3 +463,39 @@ a:hover { color: var(--accent); }
 .mk-banned { padding-left: 1.1rem; color: var(--text-muted); }
 .mk-draft { margin-bottom: 1.5rem; border-color: rgba(201,162,39,0.6); }
 .mk-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+/* VIN lookup */
+.vin-hero h1 { max-width: 16ch; }
+#vin { text-transform: uppercase; letter-spacing: 0.08em; font-variant-ligatures: none; }
+#vin::placeholder { text-transform: none; letter-spacing: 0; }
+.field-error { margin: 0; color: #e8a0a0; font-size: 0.85rem; }
+#vin[aria-invalid="true"] { border-color: rgba(196,92,92,0.7); }
+#vin-status.is-error { color: #e8a0a0; }
+.vin-result-head h2,
+.vin-panel h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
+.vin-gov-label { margin: 0 0 1rem; color: var(--text-muted); font-size: 0.9rem; max-width: 70ch; }
+.vin-nhtsa-status { margin: 0.85rem 0 0; color: var(--text-dim); font-size: 0.82rem; }
+.vin-result-actions { margin-top: 1rem; }
+.vin-panel {
+  margin-top: 1.25rem; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.2rem;
+}
+.vin-recall-list { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; gap: 0.75rem; }
+.vin-recall {
+  border: 1px solid rgba(212,175,55,0.14); border-radius: 12px; padding: 0.85rem 1rem;
+  background: rgba(10,10,14,0.45);
+}
+.vin-recall p { margin: 0.45rem 0 0; color: var(--text-muted); font-size: 0.9rem; }
+.vin-recall-head { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; align-items: center; }
+.vin-recall-head strong { color: var(--text); }
+.vin-recall-date { font-size: 0.8rem; color: var(--text-dim); }
+.vin-recall-flag { color: #e8a0a0 !important; font-weight: 600; }
+.vin-partner-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 0.85rem 0; }
+.vin-soon { margin: 0; color: var(--text-muted); }
+.vin-disclosure, .vin-nmvtis, .vin-privacy { margin-top: 1rem; }
+.vin-nmvtis p { margin: 0 0 0.7rem; }
+.vin-nmvtis p:last-child { margin-bottom: 0; }
+@media (max-width: 640px) {
+  #vin { letter-spacing: 0.04em; }
+  .vin-partner-actions .btn { width: 100%; text-align: center; }
+}

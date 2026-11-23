@@ -39,11 +39,51 @@
     return models;
   }
 
+  const TRANSLIT = {
+    A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8,
+    J: 1, K: 2, L: 3, M: 4, N: 5, P: 7, R: 8,
+    S: 2, T: 3, U: 4, V: 5, W: 6, X: 7, Y: 8, Z: 9
+  };
+  const WEIGHTS = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  function normalizeVin(vin) {
+    return String(vin || "").toUpperCase().replace(/[\s-]/g, "");
+  }
+
+  function expectedCheckDigit(vin) {
+    let sum = 0;
+    for (let i = 0; i < 17; i++) {
+      const c = vin[i];
+      const val = /[0-9]/.test(c) ? Number(c) : TRANSLIT[c];
+      if (val == null) return null;
+      sum += val * WEIGHTS[i];
+    }
+    const d = sum % 11;
+    return d === 10 ? "X" : String(d);
+  }
+
+  function validateVin(vin) {
+    const raw = normalizeVin(vin);
+    const clean = raw.replace(/[^A-Z0-9]/g, "");
+    const errors = [];
+    if (/[^A-Z0-9]/.test(raw)) errors.push("A VIN can only use letters and numbers.");
+    if (/[IOQ]/.test(clean)) errors.push("A VIN never uses the letters I, O or Q.");
+    if (clean.length !== 17) errors.push("A VIN must be exactly 17 characters.");
+    if (clean.length === 17 && !/[IOQ]/.test(clean) && !/[^A-HJ-NPR-Z0-9]/.test(clean)) {
+      const expected = expectedCheckDigit(clean);
+      if (expected && clean[8] !== expected) {
+        errors.push("The check digit (the 9th character) does not match. Please re-check the number.");
+      }
+    }
+    return { ok: errors.length === 0, vin: clean, errors };
+  }
+
   async function decodeVin(vin) {
-    const clean = String(vin || "").trim().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, "");
-    if (clean.length !== 17) throw new Error("VIN must be 17 characters (letters I,O,Q not used).");
+    const checked = validateVin(vin);
+    if (!checked.ok) throw new Error(checked.errors[0]);
+    const clean = checked.vin;
     const res = await fetch(`${API}/DecodeVinValues/${encodeURIComponent(clean)}?format=json`);
-    if (!res.ok) throw new Error("vPIC DecodeVinValues HTTP " + res.status);
+    if (!res.ok) throw new Error("NHTSA could not decode that VIN right now (HTTP " + res.status + ").");
     const data = await res.json();
     const row = (data.Results && data.Results[0]) || {};
     return { vin: clean, row, raw: data };
@@ -136,5 +176,5 @@
     });
   }
 
-  global.SiteVPIC = { getAllMakes, getModelsForMake, decodeVin, bindAutocomplete, API };
+  global.SiteVPIC = { getAllMakes, getModelsForMake, decodeVin, validateVin, normalizeVin, expectedCheckDigit, bindAutocomplete, API };
 })(window);
