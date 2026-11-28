@@ -1,0 +1,82 @@
+# Keep the free Supabase project (car-compass, pdhxxbfjrglzzasogrrk) from
+# auto-pausing after low activity. Official rule: Free Plan projects with
+# insufficient user database activity over 7 days may be paused; a few
+# database requests each day is typically enough, but is not a guarantee.
+# Source: https://supabase.com/docs/guides/platform/free-project-pausing
+#
+# This job makes one lightweight, read-only REST request with the public
+# publishable key already in js/config.js. It does not use or store any
+# secret keys. RLS still applies: only approved, unexpired listing ids.
+#
+# Cost: $0. GitHub Actions is free for standard GitHub-hosted runners in
+# public repositories. See:
+# https://docs.github.com/en/actions/concepts/billing-and-usage
+#
+# Caveat: in a public repository, scheduled workflows are automatically
+# disabled after 60 days with no repository activity. Re-enable the
+# workflow, or push a commit, before that happens. Workflow runs alone
+# may not count as repository activity.
+# https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows
+
+name: Keep Supabase awake
+
+on:
+  # 14:00 UTC = 9:00 AM America/New_York during Eastern Standard Time.
+  # Daily matches the official "a few requests each day" wording more
+  # closely than a 2-3 day gap, and is still free.
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keep-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out public config only
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            js/config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Ping Supabase with the public publishable key
+        run: |
+          set -euo pipefail
+          cfg="js/config.js"
+          if [ ! -f "$cfg" ]; then
+            echo "Missing $cfg" >&2
+            exit 1
+          fi
+          url="$(sed -n 's/.*url: "\(https:\/\/[a-z0-9]*\.supabase\.co\)".*/\1/p' "$cfg" | head -n 1)"
+          key="$(sed -n 's/.*publishableKey: "\([^"]*\)".*/\1/p' "$cfg" | head -n 1)"
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "Could not read the Supabase URL or public publishable key from $cfg" >&2
+            exit 1
+          fi
+          tmp="$(mktemp)"
+          code="$(
+            curl -sS -o "$tmp" -w '%{http_code}' \
+              --connect-timeout 20 --max-time 40 \
+              -H "apikey: ${key}" \
+              -H "Authorization: Bearer ${key}" \
+              -H "Accept: application/json" \
+              "${url}/rest/v1/listings?select=id&status=eq.approved&limit=1"
+          )"
+          bytes="$(wc -c < "$tmp" | tr -d ' ')"
+          echo "Keep-awake ping HTTP ${code}, ${bytes} bytes"
+          # Expected body is [] or a one-item id array. Do not print secrets.
+          head -c 120 "$tmp"
+          echo
+          if [ "$code" != "200" ]; then
+            echo "Expected HTTP 200 from a public listings read." >&2
+            exit 1
+          fi
